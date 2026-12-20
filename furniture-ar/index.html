@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ka"><head><meta charset="utf-8"><title>ავეჯის AR კატალოგი</title>
+<meta name="claude:search" content="ავეჯის ინტერაქტიული 3D და AR კატალოგი: დივნები, სავარძლები, სანათები და დეკორი რეალისტური მასალებით. მნახველი ფილტრავს კატეგორიით, ფერითა და სიგანით, ირჩევს ნივთს, ატრიალებს, ცვლის ქსოვილის ფერს და ათავსებს ოთახში AR-ით. Furniture AR viewer, virtual sofa try-on.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e0cf,#1b1c16);--card:light-dark(#f6f0e4,#26271f);--ink:light-dark(#22241b,#efe7d6);--mute:light-dark(#62604f,#aaa48f);--acc:#a35a38;--dark:light-dark(#2a2d20,#0f100c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Georgian",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100vh;height:100dvh}
+#stage{position:relative;background:radial-gradient(ellipse at 50% 70%,light-dark(#f3ece0,#34352b),light-dark(#d9cdb6,#14150f))}
+model-viewer{width:100%;height:100%;--poster-color:transparent;--progress-bar-color:var(--acc)}
+#head{position:absolute;top:16px;left:20px;right:20px;pointer-events:none}
+h1{margin:0;font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:800;color:var(--ink)}
+#meta{margin:6px 0 0;color:var(--mute);font-size:15px}
+#dims{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-weight:600;font-size:15px}
+#dims b{font-size:22px;font-weight:800}
+#bar{position:absolute;left:20px;right:20px;bottom:18px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#sw{display:flex;gap:8px;flex-wrap:wrap}
+#sw button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;background:var(--card);font-size:14px;font-weight:600}
+#sw button i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}
+#sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+#arb{position:absolute;bottom:14px;right:14px;min-height:52px;padding:12px 22px;border-radius:8px;background:var(--acc);color:#fff;font-weight:800;font-size:17px}
+#arn{position:absolute;top:50%;left:50%;translate:-50% -50%;max-width:340px;padding:14px 18px;border-radius:8px;background:var(--card);font-weight:600;text-align:center}
+#load{position:absolute;inset:auto 0 50%;text-align:center;font-weight:600;color:var(--mute)}
+#arb,#arb2{min-height:52px;padding:12px 22px;border-radius:8px;background:var(--acc);color:#fff;font-weight:800;font-size:17px}
+@media(max-width:860px){main{display:block;height:auto}#stage{display:flex;flex-direction:column;padding:14px 16px 16px;gap:10px}
+#head,#bar{position:static}#head{order:1}model-viewer{order:2;height:44vh;min-height:280px}#bar{order:3}#load{inset:auto 0 auto;top:45%}
+h1{font-size:28px}#meta{font-size:14px;margin-top:4px}#dims{gap:12px;font-size:14px;margin-top:6px}#dims b{font-size:18px}
+#sw{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;padding:3px}#sw button{flex:none}#arb2{width:100%}#arb{left:12px;right:12px}
+#stage{min-height:0}aside{max-height:none}#list{overflow:visible}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips button{flex:none}}
+</style>
+<main>
+<section id="stage">
+<model-viewer id="mv" camera-controls touch-action="pan-y" shadow-intensity="1.1" shadow-softness="0.9" exposure="1" tone-mapping="neutral" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="fixed" interaction-prompt="none" alt="არჩეული ავეჯის 3D მოდელი">
+<button slot="ar-button" id="arb">ნახე ოთახში AR-ით</button>
+<div slot="progress-bar"></div>
+</model-viewer>
+<div id="load">მოდელი იტვირთება…</div>
+<div id="head"><h1 id="nm"></h1><p id="meta"></p><div id="dims"></div></div>
+<div id="bar"><div id="sw"></div><button id="arb2" hidden>ნახე ოთახში AR-ით</button></div>
+<div id="arn" role="status" hidden></div>
+</section>
+<style>
+aside{background:var(--card);display:flex;flex-direction:column;max-height:100dvh}
+#flt{padding:18px 18px 12px;display:grid;gap:12px;border-bottom:1px solid #0001}
+#flt h2{margin:0;font-size:15px;color:var(--mute);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:6px 14px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--dark);color:#f3ead8}
+.chips .c{display:flex;gap:6px;align-items:center}.chips .c i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}
+label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+#list{list-style:none;margin:0;padding:12px;overflow-y:auto;display:grid;gap:8px;flex:1}
+#list button{width:100%;text-align:start;display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px;border-radius:8px;background:var(--bg)}
+#list button[aria-current=true]{box-shadow:0 0 0 2px var(--acc)}
+#list .ic{width:64px;height:64px;border-radius:6px;display:grid;place-items:center;background:var(--dark);color:#f3ead8;font-weight:800;font-size:13px}
+#list b{display:block;font-size:16px;line-height:1.25}#list span{font-size:13px;color:var(--mute)}
+#empty{padding:20px;color:var(--mute)}
+#cr{margin:0;padding:10px 18px 16px;font-size:13px;color:var(--mute)}
+#cr a{color:inherit}
+@media(max-width:860px){aside{max-height:none}#list{overflow:visible;flex:none}}
+
+</style>
+<aside>
+<div id="flt">
+<h2>ფილტრი</h2>
+<div class="chips" id="cat"></div>
+<div class="chips" id="col"></div>
+<div><label for="w"><span>მაქს. სიგანე</span><span id="wv"></span></label><input type="range" id="w" min="20" max="280" step="10" value="280"></div>
+</div>
+<ul id="list"></ul>
+<p id="cr">3D მოდელები: Wayfair და Eric Chadwick, Khronos glTF Sample Assets (<a href="https://github.com/KhronosGroup/glTF-Sample-Assets">CC-BY 4.0 / CC0</a>). ზომები მოდელიდანაა.</p>
+</aside>
+</main>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<script>
+{
+const colors={beige:['ბეჟი','#cbb796'],blue:['ლურჯი','#2c3a5a'],gray:['ნაცრისფერი','#8a8a86'],black:['შავი','#26262a'],pink:['ვარდისფერი','#dcb2ab'],brown:['ყავისფერი','#7a4b2e'],orange:['ნარინჯისფერი','#d8892a'],green:['მწვანე','#4f6b3a'],purple:['იისფერი','#5a3a5e'],gold:['ოქროსფერი','#b99448'],clear:['გამჭვირვალე','#d7e4e6']};
+const cats={all:'ყველა',sofa:'დივანი',chair:'სავარძელი',lamp:'სანათი',decor:'დეკორი'};
+const items=[
+{id:'glam',f:'GlamVelvetSofa',cat:'sofa',n:'ხავერდის დივანი „გლამი“',d:'ორადგილიანი, ხავერდი, ოქროსფერი ფეხები',v:{Champagne:'beige',Navy:'blue',Gray:'gray',Black:'black','Pale Pink':'pink'},vn:{Champagne:'შამპანური',Navy:'მუქი ლურჯი',Gray:'ნაცრისფერი',Black:'შავი','Pale Pink':'ღია ვარდისფერი'}},
+{id:'leather',f:'SheenWoodLeatherSofa',cat:'sofa',n:'ტყავის დივანი ხის ჩარჩოთი',d:'სამადგილიანი, ტყავი და ქსოვილის ბალიშები',c:['brown']},
+{id:'sheen',f:'SheenChair',cat:'chair',n:'ხავერდის სავარძელი',d:'ხის ფეხები, ორი ფერი',v:{'Mango Velvet':'orange','Peacock Velvet':'green'},vn:{'Mango Velvet':'მანგო','Peacock Velvet':'ფარშევანგისფერი'}},
+{id:'damask',f:'ChairDamaskPurplegold',cat:'chair',n:'დამასკის სავარძელი',d:'იისფერი და ოქროსფერი ნაქსოვი',c:['purple','gold']},
+{id:'barn',f:'AnisotropyBarnLamp',cat:'lamp',n:'ლითონის სანათი',d:'ფოლადის აბაჟური, მინის ნათურა',c:['black']},
+{id:'iri',f:'IridescenceLamp',cat:'lamp',n:'ფერადი მინის სანათი',d:'მაგიდის სანათი ციმციმა მინით',c:['clear']},
+{id:'plant',f:'DiffuseTransmissionPlant',cat:'decor',n:'ოთახის მცენარე ქოთანში',d:'ფოთლები, რომლებშიც სინათლე გადის',c:['green']},
+{id:'vase',f:'GlassVaseFlowers',cat:'decor',n:'მინის ლარნაკი ყვავილებით',d:'მაგიდის დეკორი',c:['clear']}
+];
+const size={glam:[219,102,79],leather:[273,112,92],sheen:[83,57,69],damask:[83,57,69],barn:[19,23,26],iri:[30,30,48],plant:[73,76,63],vase:[10,22,20]};
+const $=i=>document.getElementById(i),mv=$('mv');
+const st={cat:'all',col:null,w:280,cur:'glam'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('fav-ar')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('fav-ar',JSON.stringify(st))}catch(e){}};
+const icol=it=>it.v?Object.values(it.v):it.c;
+const ok=it=>(st.cat=='all'||it.cat==st.cat)&&(!st.col||icol(it).includes(st.col))&&size[it.id][0]<=st.w;
+function chips(){
+$('cat').innerHTML=Object.entries(cats).map(([k,t])=>`<button data-k="${k}" aria-pressed="${st.cat==k}">${t}</button>`).join('');
+const used=[...new Set(items.flatMap(icol))];
+$('col').innerHTML=`<button data-c="" aria-pressed="${!st.col}">ყველა ფერი</button>`+used.map(c=>`<button class="c" data-c="${c}" aria-pressed="${st.col==c}"><i style="background:${colors[c][1]}"></i>${colors[c][0]}</button>`).join('');
+$('w').value=st.w;$('wv').textContent=st.w>=280?'ნებისმიერი':st.w+' სმ';
+}
+function list(){
+const l=items.filter(ok);
+$('list').innerHTML=l.length?l.map(it=>{const s=size[it.id];return`<li><button data-i="${it.id}" aria-current="${it.id==st.cur}"><span class="ic">${s[0]} სმ</span><span><b>${it.n}</b><span>${cats[it.cat]} · ${s[0]}×${s[1]}×${s[2]} სმ</span></span></button></li>`}).join(''):'<li id="empty">ამ ფილტრით ვერაფერი მოიძებნა.</li>';
+}
+function show(id){
+const it=items.find(x=>x.id==id);st.cur=id;save();
+$('nm').textContent=it.n;$('meta').textContent=cats[it.cat]+' · '+it.d;
+const s=size[id];$('dims').innerHTML=['სიგანე','სიღრმე','სიმაღლე'].map((t,i)=>`<span>${t} <b>${s[i]}</b> სმ</span>`).join('');
+$('load').hidden=false;mv.src='m/'+it.f+'.glb';
+const sw=$('sw');sw.innerHTML='';
+if(it.v){const want=st.col&&Object.keys(it.v).find(k=>it.v[k]==st.col);
+sw.innerHTML=Object.keys(it.v).map(k=>`<button data-v="${k}" aria-pressed="false"><i style="background:${colors[it.v[k]][1]}"></i>${it.vn[k]}</button>`).join('');
+mv.addEventListener('load',()=>setV(want||Object.keys(it.v)[0]),{once:true});}
+list();
+}
+function setV(k){mv.variantName=k;document.querySelectorAll('#sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==k))}
+mv.addEventListener('load',()=>{$('load').hidden=true});
+mv.addEventListener('error',()=>{$('load').textContent='მოდელი ვერ ჩაიტვირთა.'});
+mv.addEventListener('ar-status',e=>{if(e.detail.status=='failed')note('AR აქ ვერ ჩაირთო. გახსენი ეს გვერდი ტელეფონის ბრაუზერში და ისევ სცადე.')});
+function note(t){const n=$('arn');n.textContent=t;n.hidden=false;setTimeout(()=>n.hidden=true,5000)}
+customElements.whenDefined('model-viewer').then(()=>{setTimeout(()=>{if(!mv.canActivateAR){$('arb2').hidden=false}},1500)});
+$('arb2').onclick=()=>note('ამ მოწყობილობაზე AR არ ირთვება. გახსენი გვერდი Android-ზე (Chrome) ან iPhone-ზე (Safari) და დააჭირე ამ ღილაკს.');
+$('cat').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.cat=b.dataset.k;upd()};
+$('col').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.col=b.dataset.c||null;upd()};
+$('w').oninput=e=>{st.w=+e.target.value;upd()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;show(b.dataset.i);if(innerWidth<=860)scrollTo({top:0,behavior:'smooth'})};
+$('sw').onclick=e=>{const b=e.target.closest('button');if(b)setV(b.dataset.v)};
+function upd(){save();chips();const l=items.filter(ok);if(l.length&&!l.some(x=>x.id==st.cur))show(l[0].id);else{list();const it=items.find(x=>x.id==st.cur);if(it.v&&st.col){const k=Object.keys(it.v).find(k=>it.v[k]==st.col);if(k)setV(k)}}}
+if(!items.some(x=>x.id==st.cur))st.cur='glam';
+chips();show(st.cur);
+}
+</script>
+</body></html>
